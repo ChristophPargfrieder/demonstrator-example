@@ -9,38 +9,15 @@ class APIModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class RoomCreate(APIModel):
-    room_number: str = Field(min_length=1, max_length=20)
+class Room(APIModel):
     room_type: str = Field(min_length=1, max_length=50)
     capacity: int = Field(gt=0, le=20)
     nightly_rate: float = Field(ge=0)
 
-
-class RoomUpdate(APIModel):
-    room_type: str | None = Field(default=None, min_length=1, max_length=50)
-    capacity: int | None = Field(default=None, gt=0, le=20)
-    nightly_rate: float | None = Field(default=None, ge=0)
-    is_active: bool | None = None
-
-
-class GuestCreate(APIModel):
+class Guest(APIModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     email: str = Field(min_length=3, max_length=254)
-    phone: str | None = Field(default=None, max_length=30)
-
-    @field_validator("email")
-    @classmethod
-    def validate_email(cls, value: str) -> str:
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
-            raise ValueError("email must be a valid email address")
-        return value
-
-
-class GuestUpdate(APIModel):
-    first_name: str | None = Field(default=None, min_length=1, max_length=100)
-    last_name: str | None = Field(default=None, min_length=1, max_length=100)
-    email: str | None = Field(default=None, min_length=3, max_length=254)
     phone: str | None = Field(default=None, max_length=30)
 
     @field_validator("email")
@@ -50,6 +27,25 @@ class GuestUpdate(APIModel):
             raise ValueError("email must be a valid email address")
         return value
 
+class RoomCreate(Room):
+    room_number: str = Field(min_length=1, max_length=20)
+
+
+class RoomUpdate(Room):
+    room_type: str | None = Field(default=None, min_length=1, max_length=50)
+    capacity: int | None = Field(default=None, gt=0, le=20)
+    nightly_rate: float | None = Field(default=None, ge=0)
+    is_active: bool | None = None
+
+class GuestCreate(Guest):
+    pass
+
+
+class GuestUpdate(Guest):
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    email: str | None = Field(default=None, min_length=3, max_length=254)
+
 
 class ReservationStatus(str, Enum):
     booked = "booked"
@@ -58,21 +54,14 @@ class ReservationStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class RoomResponse(APIModel):
+class RoomResponse(Room):
     id: int
     room_number: str
-    room_type: str
-    capacity: int
-    nightly_rate: float
     is_active: bool
 
 
-class GuestResponse(APIModel):
+class GuestResponse(Guest):
     id: int
-    first_name: str
-    last_name: str
-    email: str
-    phone: str | None
 
 
 class ReservationResponse(APIModel):
