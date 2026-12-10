@@ -19,6 +19,7 @@ class Guest(APIModel):
     last_name: str = Field(min_length=1, max_length=100)
     email: str = Field(min_length=3, max_length=254)
     phone: str | None = Field(default=None, max_length=30)
+    birthdate: date
 
     @field_validator("email")
     @classmethod
